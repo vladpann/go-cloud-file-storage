@@ -5,9 +5,10 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
+
+	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 )
 
 func (s *ResourcesService) DeleteResource(

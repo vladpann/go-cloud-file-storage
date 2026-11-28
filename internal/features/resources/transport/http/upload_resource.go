@@ -1,7 +1,6 @@
 package resources_transport_http
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"mime"
@@ -36,9 +35,7 @@ func (h *ResourcesHTTPHandler) UploadResource(w http.ResponseWriter, r *http.Req
 	userID, ok := core_http_middleware.GetUserIDFromContext(ctx)
 	if !ok {
 		err := fmt.Errorf("invalid user ID: %w", core_errors.ErrInvalidArgument)
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "invalid user ID")
-		responseHandler.ErrorResponse(err, "invalid user ID")
+		responseHandler.SpanErrorResponse(span, err, "invalid user ID")
 		return
 	}
 
@@ -47,35 +44,13 @@ func (h *ResourcesHTTPHandler) UploadResource(w http.ResponseWriter, r *http.Req
 	uploads, filesToClose, err := h.parseUploadedFiles(w, r)
 	defer h.cleanupUploadedFiles(filesToClose, r.MultipartForm)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, err.Error())
-		responseHandler.ErrorResponse(err, err.Error())
+		responseHandler.SpanErrorResponse(span, err, "failed to parse uploaded files")
 		return
 	}
 
 	resources, err := h.resourcesService.UploadResource(ctx, userID, rawPath, uploads)
 	if err != nil {
-		switch {
-		case errors.Is(err, domain.ErrInvalidPath), errors.Is(err, domain.ErrInvalidSize):
-			err := fmt.Errorf("invalid path, file name or file size: %w", core_errors.ErrInvalidArgument)
-			span.RecordError(err)
-			span.SetStatus(codes.Error, "invalid path or file size")
-			responseHandler.ErrorResponse(err, "invalid path or file size")
-		case errors.Is(err, domain.ErrResourceNotFound):
-			err := fmt.Errorf("target folder not found: %w", core_errors.ErrNotFound)
-			span.RecordError(err)
-			span.SetStatus(codes.Error, "target folder not found")
-			responseHandler.ErrorResponse(err, "target folder not found")
-		case errors.Is(err, domain.ErrResourceAlreadyExists):
-			err := fmt.Errorf("file already exists: %w", core_errors.ErrAlreadyExists)
-			span.RecordError(err)
-			span.SetStatus(codes.Error, "file already exists")
-			responseHandler.ErrorResponse(err, "file already exists")
-		default:
-			span.RecordError(err)
-			span.SetStatus(codes.Error, "failed to upload resources")
-			responseHandler.ErrorResponse(err, "failed to upload resources")
-		}
+		responseHandler.SpanErrorResponse(span, err, "failed to upload resource")
 		return
 	}
 

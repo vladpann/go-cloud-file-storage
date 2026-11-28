@@ -23,17 +23,13 @@ func (h *UsersHTTPHandler) SignOut(w http.ResponseWriter, r *http.Request) {
 	sessionID, ok := core_http_middleware.GetSessionIDFromContext(ctx)
 	if !ok {
 		err := fmt.Errorf("invalid session ID: %w", core_errors.ErrInvalidArgument)
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "invalid session ID")
-		responseHandler.ErrorResponse(err, "invalid session ID")
+		responseHandler.SpanErrorResponse(span, err, "invalid session ID")
 		return
 	}
 
 	// Delete session from repository
 	if err := h.sessionsService.DeleteSession(ctx, sessionID); err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to delete session")
-		responseHandler.ErrorResponse(err, "failed to delete session")
+		responseHandler.SpanErrorResponse(span, err, "failed to delete session")
 		return
 	}
 
