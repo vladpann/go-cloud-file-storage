@@ -41,6 +41,12 @@ type ResourcesRepository interface {
 		dir string,
 		uploads []domain.UploadFile,
 	) ([]domain.Resource, error)
+
+	DeleteResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		res domain.Resource,
+	) error
 }
 
 func New(

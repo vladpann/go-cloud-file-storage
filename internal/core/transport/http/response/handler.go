@@ -7,6 +7,10 @@ import (
 	"net/http"
 	"runtime/debug"
 
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
+
+	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 	core_errors "github.com/vladpann/go-cloud-file-storage/internal/core/errors"
 	"github.com/vladpann/go-cloud-file-storage/pkg/logger"
 )
@@ -43,7 +47,8 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	)
 
 	switch {
-	case errors.Is(err, core_errors.ErrNotFound):
+	case errors.Is(err, core_errors.ErrNotFound),
+		errors.Is(err, domain.ErrResourceNotFound):
 		statusCode = http.StatusNotFound
 		publicErr = core_errors.ErrNotFound.Error()
 		h.l.Debug(msg, err)
@@ -51,11 +56,14 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 		statusCode = http.StatusUnauthorized
 		publicErr = core_errors.ErrInvalidCredentials.Error()
 		h.l.Warn(msg, err)
-	case errors.Is(err, core_errors.ErrAlreadyExists):
+	case errors.Is(err, core_errors.ErrAlreadyExists),
+		errors.Is(err, domain.ErrResourceAlreadyExists):
 		statusCode = http.StatusConflict
 		publicErr = core_errors.ErrAlreadyExists.Error()
 		h.l.Warn(msg, err)
-	case errors.Is(err, core_errors.ErrInvalidArgument):
+	case errors.Is(err, core_errors.ErrInvalidArgument),
+		errors.Is(err, domain.ErrInvalidPath),
+		errors.Is(err, domain.ErrInvalidSize):
 		statusCode = http.StatusBadRequest
 		publicErr = core_errors.ErrInvalidArgument.Error()
 		h.l.Warn(msg, err)
@@ -89,4 +97,10 @@ func (h *HTTPResponseHandler) errorResponse(
 		},
 		statusCode,
 	)
+}
+
+func (h *HTTPResponseHandler) SpanErrorResponse(span trace.Span, err error, msg string) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, msg)
+	h.ErrorResponse(err, msg)
 }

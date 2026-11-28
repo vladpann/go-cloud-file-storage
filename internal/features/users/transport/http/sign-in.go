@@ -21,10 +21,7 @@ func (h *UsersHTTPHandler) SignIn(w http.ResponseWriter, r *http.Request) {
 
 	var request SignInRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request, h.validator); err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to decode and validate request")
-		responseHandler.ErrorResponse(err, "failed to decode and validate HTTP request")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to decode and validate HTTP request")
 		return
 	}
 
@@ -35,10 +32,7 @@ func (h *UsersHTTPHandler) SignIn(w http.ResponseWriter, r *http.Request) {
 
 	userID, err := h.usersService.SignIn(ctx, username, password)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "authentication failed")
-		responseHandler.ErrorResponse(err, "failed to sign in")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to sign in")
 		return
 	}
 
@@ -48,10 +42,7 @@ func (h *UsersHTTPHandler) SignIn(w http.ResponseWriter, r *http.Request) {
 	// Create session
 	session, err := h.sessionsService.CreateSession(ctx, userID)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to create session")
-		responseHandler.ErrorResponse(err, "failed to create session")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to create session")
 		return
 	}
 

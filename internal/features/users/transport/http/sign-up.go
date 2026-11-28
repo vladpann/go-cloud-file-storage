@@ -23,10 +23,7 @@ func (h *UsersHTTPHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 
 	var request SignUpRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request, h.validator); err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to decode and validate request")
-		responseHandler.ErrorResponse(err, "failed to decode and validate HTTP request")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to decode and validate HTTP request")
 		return
 	}
 
@@ -36,10 +33,7 @@ func (h *UsersHTTPHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.usersService.SignUp(ctx, username, password, repeatPassword)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to create user")
-		responseHandler.ErrorResponse(err, "failed to create user")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to create user")
 		return
 	}
 
@@ -51,10 +45,7 @@ func (h *UsersHTTPHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 
 	err = h.resourcesService.CreateParentFolder(ctx, user.ID)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to create parent folder")
-		responseHandler.ErrorResponse(err, "failed to create parent folder")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to create parent folder")
 		return
 	}
 
@@ -63,10 +54,7 @@ func (h *UsersHTTPHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 
 	session, err := h.sessionsService.CreateSession(ctx, user.ID)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to create session")
-		responseHandler.ErrorResponse(err, "failed to create session")
-
+		responseHandler.SpanErrorResponse(span, err, "failed to create session")
 		return
 	}
 

@@ -25,9 +25,7 @@ func (h *UsersHTTPHandler) Me(w http.ResponseWriter, r *http.Request) {
 	userID, ok := core_http_middleware.GetUserIDFromContext(ctx)
 	if !ok {
 		err := fmt.Errorf("invalid user ID: %w", core_errors.ErrInvalidArgument)
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "invalid user ID")
-		responseHandler.ErrorResponse(err, "invalid user ID")
+		responseHandler.SpanErrorResponse(span, err, "invalid user ID")
 		return
 	}
 
@@ -36,9 +34,7 @@ func (h *UsersHTTPHandler) Me(w http.ResponseWriter, r *http.Request) {
 	username, err := h.usersService.GetUsernameByUserID(ctx, userID)
 	if err != nil {
 		err := fmt.Errorf("username with user ID: %w", core_errors.ErrInvalidArgument)
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "invalid user ID")
-		responseHandler.ErrorResponse(err, "invalid user ID")
+		responseHandler.SpanErrorResponse(span, err, "invalid user ID")
 		return
 	}
 
