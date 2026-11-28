@@ -15,6 +15,7 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 )
 
 type uploadTestFileInput struct {
@@ -274,7 +275,7 @@ func TestUploadResource_NestedFolders(t *testing.T) {
 	listed := parseFolderContentResponse(t, listResp)
 	require.Len(t, listed, 1)
 	assert.Equal(t, "upload_folder", listed[0].Name)
-	assert.Equal(t, "DIRECTORY", listed[0].Type)
+	assert.Equal(t, domain.ResourceType("DIRECTORY"), listed[0].Type)
 
 	require.NoError(t, deleteAllUsers(ctx, tc.pgPool, tc.testID))
 	require.NoError(t, deleteAllSessions(ctx, tc.redisClient, tc.testID))

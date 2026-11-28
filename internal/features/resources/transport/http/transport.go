@@ -41,6 +41,12 @@ type ResourcesService interface {
 		rawPath string,
 		uploads []domain.UploadFile,
 	) ([]domain.Resource, error)
+
+	DeleteResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		rawPath string,
+	) error
 }
 
 func NewResourcesHTTPHandler(

@@ -241,3 +241,66 @@ func (c *Client) EnsureFolderExists(ctx context.Context, folderKey string) error
 
 	return nil
 }
+
+// DeleteObject removes a single object if it exists, or returns ErrNotFound.
+func (c *Client) DeleteObject(ctx context.Context, objectKey string) error {
+	exists, err := c.ObjectExists(ctx, objectKey)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return fmt.Errorf("%w: %s", ErrNotFound, objectKey)
+	}
+
+	if err := c.RemoveObject(ctx, c.bucketName, objectKey, minio.RemoveObjectOptions{}); err != nil {
+		return fmt.Errorf("failed to remove object %q: %w", objectKey, err)
+	}
+
+	return nil
+}
+
+// DeleteFolder recursively removes a folder marker and all objects under folderKey.
+// Returns ErrNotFound if no objects exist under folderKey.
+func (c *Client) DeleteFolder(ctx context.Context, folderKey string) error {
+	if !strings.HasSuffix(folderKey, "/") {
+		folderKey += "/"
+	}
+
+	opts := minio.ListObjectsOptions{
+		Prefix:    folderKey,
+		Recursive: true,
+	}
+
+	var keys []string
+	for obj := range c.ListObjects(ctx, c.bucketName, opts) {
+		if obj.Err != nil {
+			return fmt.Errorf("failed to list folder %q for deletion: %w", folderKey, obj.Err)
+		}
+		keys = append(keys, obj.Key)
+	}
+
+	if len(keys) == 0 {
+		return fmt.Errorf("%w: %s", ErrNotFound, folderKey)
+	}
+
+	objectsCh := make(chan minio.ObjectInfo)
+	go func() {
+		defer close(objectsCh)
+		for _, key := range keys {
+			select {
+			case objectsCh <- minio.ObjectInfo{Key: key}:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	var errs []error
+	for rmErr := range c.RemoveObjects(ctx, c.bucketName, objectsCh, minio.RemoveObjectsOptions{}) {
+		if rmErr.Err != nil {
+			errs = append(errs, fmt.Errorf("failed to remove object %q: %w", rmErr.ObjectName, rmErr.Err))
+		}
+	}
+
+	return errors.Join(errs...)
+}

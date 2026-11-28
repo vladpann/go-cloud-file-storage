@@ -11,8 +11,8 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 
+	"github.com/vladpann/go-cloud-file-storage/internal/core/domain"
 	resources_transport_http "github.com/vladpann/go-cloud-file-storage/internal/features/resources/transport/http"
 )
 
@@ -129,13 +129,13 @@ func TestGetFolderContent_RootNonRecursive(t *testing.T) {
 	helloFile, ok := byName["hello.txt"]
 	require.True(t, ok)
 	assert.Equal(t, "", helloFile.Path)
-	assert.Equal(t, domain.ResourceType("FILE"), helloFile.Type)
+	assert.Equal(t, domain.ResourceTypeFile, helloFile.Type)
 	require.NotNil(t, helloFile.Size)
 	assert.Equal(t, int64(11), *helloFile.Size)
 
 	emptyFile, ok := byName["empty.txt"]
 	require.True(t, ok)
-	assert.Equal(t, domain.ResourceType("FILE"), emptyFile.Type)
+	assert.Equal(t, domain.ResourceTypeFile, emptyFile.Type)
 	require.NotNil(t, emptyFile.Size, "0-byte file must include size field")
 	assert.Equal(t, int64(0), *emptyFile.Size)
 
@@ -209,7 +209,7 @@ func TestGetFolderContent_NestedFolder(t *testing.T) {
 
 		fileItem := byName["file.txt"]
 		assert.Equal(t, "folder1/folder2/", fileItem.Path)
-		assert.Equal(t, domain.ResourceType("FILE"), fileItem.Type)
+		assert.Equal(t, domain.ResourceTypeFile, fileItem.Type)
 		require.NotNil(t, fileItem.Size)
 		assert.Equal(t, int64(5), *fileItem.Size)
 	})

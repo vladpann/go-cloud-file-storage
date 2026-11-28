@@ -77,6 +77,10 @@ func (r Resource) FullPath() string {
 	return r.Path + r.Name
 }
 
+func (r Resource) IsDir() bool {
+	return r.Type == ResourceTypeDirectory
+}
+
 func validateParentPath(p string) error {
 	if p == "" {
 		return nil
