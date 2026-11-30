@@ -16,7 +16,7 @@ func (s *ResourcesService) GetFolderContent(
 	userID uuid.UUID,
 	rawPath string,
 ) ([]domain.Resource, error) {
-	ctx, span := tracer.Start(ctx, "ResourcesService.GetInfoContent")
+	ctx, span := tracer.Start(ctx, "ResourcesService.GetFolderContent")
 	defer span.End()
 
 	span.SetAttributes(attribute.String("user.id", userID.String()))
@@ -35,7 +35,7 @@ func (s *ResourcesService) GetFolderContent(
 			err,
 		)
 		span.RecordError(err)
-		span.SetStatus(codes.Error, "failed to get info folder content")
+		span.SetStatus(codes.Error, "failed to get folder content")
 		return []domain.Resource{}, err
 	}
 

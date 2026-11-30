@@ -26,15 +26,13 @@ func (h *ResourcesHTTPHandler) GetFolderContent(w http.ResponseWriter, r *http.R
 	userID, ok := core_http_middleware.GetUserIDFromContext(ctx)
 	if !ok {
 		err := fmt.Errorf("invalid user ID: %w", core_errors.ErrInvalidArgument)
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "invalid user ID")
-		responseHandler.ErrorResponse(err, "invalid user ID")
+		responseHandler.SpanErrorResponse(span, err, "invalid user ID")
 		return
 	}
 
 	span.SetAttributes(attribute.String("user.id", userID.String()))
 
-	// Get info folder content
+	// Get folder content
 	resources, err := h.resourcesService.GetFolderContent(ctx, userID, rawPath)
 	if err != nil {
 		responseHandler.SpanErrorResponse(span, err, "failed to get folder content")

@@ -17,6 +17,14 @@ type GetFolderContentResponse struct {
 	Type domain.ResourceType `json:"type"`
 }
 
+// GetResourceResponse represents the get resource response
+type GetResourceResponse struct {
+	Path string              `json:"path"`
+	Name string              `json:"name"`
+	Size *int64              `json:"size,omitempty"`
+	Type domain.ResourceType `json:"type"`
+}
+
 // UploadResourceResponse represents the upload resource
 type UploadResourceResponse struct {
 	Path string              `json:"path"`
@@ -34,7 +42,7 @@ func createEmptyFolderResponseFromDomain(resource domain.Resource) CreateEmptyFo
 	}
 }
 
-// getFolderContentResponseFromDomain converts a domain resource into the get folder content response DTO
+// getFolderContentResponseFromDomain converts a domain resources into the get folder content response DTO
 func getFolderContentResponseFromDomain(resources []domain.Resource) []GetFolderContentResponse {
 	info := make([]GetFolderContentResponse, 0, len(resources))
 	for _, resource := range resources {
@@ -49,7 +57,17 @@ func getFolderContentResponseFromDomain(resources []domain.Resource) []GetFolder
 	return info
 }
 
-// uploadResourceResponse converts a domain resource into the upload resource response DTO
+// getResourceResponseFromDomain converts a domain resource into the get resource response DTO
+func getResourceResponseFromDomain(resource domain.Resource) GetResourceResponse {
+	return GetResourceResponse{
+		Path: resource.Path,
+		Name: resource.Name,
+		Size: resource.Size,
+		Type: resource.Type,
+	}
+}
+
+// uploadResourceResponse converts a domain resources into the upload resource response DTO
 func uploadResourceResponseFromDomain(resources []domain.Resource) []UploadResourceResponse {
 	info := make([]UploadResourceResponse, 0, len(resources))
 	for _, resource := range resources {

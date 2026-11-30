@@ -242,6 +242,20 @@ func (c *Client) EnsureFolderExists(ctx context.Context, folderKey string) error
 	return nil
 }
 
+// GetObjectInfo returns metadata for a single object, or ErrNotFound if it does not exist.
+func (c *Client) GetObjectInfo(ctx context.Context, objectKey string) (minio.ObjectInfo, error) {
+	noSuchKey := "NoSuchKey"
+	info, err := c.StatObject(ctx, c.bucketName, objectKey, minio.StatObjectOptions{})
+	if err != nil {
+		if minio.ToErrorResponse(err).Code == noSuchKey {
+			return minio.ObjectInfo{}, fmt.Errorf("%w: %s", ErrNotFound, objectKey)
+		}
+		return minio.ObjectInfo{}, fmt.Errorf("failed to stat object %q: %w", objectKey, err)
+	}
+
+	return info, nil
+}
+
 // DeleteObject removes a single object if it exists, or returns ErrNotFound.
 func (c *Client) DeleteObject(ctx context.Context, objectKey string) error {
 	exists, err := c.ObjectExists(ctx, objectKey)
