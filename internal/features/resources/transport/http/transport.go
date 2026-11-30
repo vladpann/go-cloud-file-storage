@@ -41,6 +41,12 @@ type ResourcesService interface {
 		rawPath string,
 	) (domain.Resource, error)
 
+	SearchResources(
+		ctx context.Context,
+		userID uuid.UUID,
+		rawPath string,
+	) ([]domain.Resource, error)
+
 	UploadResource(
 		ctx context.Context,
 		userID uuid.UUID,

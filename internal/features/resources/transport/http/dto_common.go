@@ -33,6 +33,14 @@ type UploadResourceResponse struct {
 	Type domain.ResourceType `json:"type"`
 }
 
+// SearchResourcesResponse represents the search resources
+type SearchResourcesResponse struct {
+	Path string              `json:"path"`
+	Name string              `json:"name"`
+	Size *int64              `json:"size,omitempty"`
+	Type domain.ResourceType `json:"type"`
+}
+
 // createEmptyFolderResponseFromDomain converts a domain resource into the creation empty folder response DTO
 func createEmptyFolderResponseFromDomain(resource domain.Resource) CreateEmptyFolderResponse {
 	return CreateEmptyFolderResponse{
@@ -80,4 +88,19 @@ func uploadResourceResponseFromDomain(resources []domain.Resource) []UploadResou
 	}
 
 	return info
+}
+
+// searchResourcesResponse converts a domain resources into the search resources response DTO
+func searchResourcesResponseFromDomain(resources []domain.Resource) []SearchResourcesResponse {
+	result := make([]SearchResourcesResponse, 0, len(resources))
+	for _, resource := range resources {
+		result = append(result, SearchResourcesResponse{
+			Path: resource.Path,
+			Name: resource.Name,
+			Size: resource.Size,
+			Type: resource.Type,
+		})
+	}
+
+	return result
 }

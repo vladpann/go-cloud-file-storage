@@ -606,6 +606,7 @@ func generateTestID() string {
 //	  - POST 	/api/v1/directory?path=$path
 //	  - GET  	/api/v1/directory?path=$path
 //	  - GET  	/api/v1/resource?path=$path
+//	  - GET     /api/v1/resource/search?query=$path
 //	  - POST	/api/v1/resource?path=$path
 //	  - DELETE	/api/v1/resource?path=$path
 func (tc *TestContext) setupTestRouter() http.Handler {
@@ -634,6 +635,7 @@ func (tc *TestContext) setupTestRouter() http.Handler {
 			r.Post("/directory", tc.resourceHTTPHandler.CreateEmptyFolder)
 			r.Get("/directory", tc.resourceHTTPHandler.GetFolderContent)
 			r.Get("/resource", tc.resourceHTTPHandler.GetResource)
+			r.Get("/resource/search", tc.resourceHTTPHandler.SearchResources)
 			r.Post("/resource", tc.resourceHTTPHandler.UploadResource)
 			r.Delete("/resource", tc.resourceHTTPHandler.DeleteResource)
 		})

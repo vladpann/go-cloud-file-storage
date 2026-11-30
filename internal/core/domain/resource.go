@@ -9,6 +9,7 @@ import (
 var (
 	ErrInvalidPath           = errors.New("invalid or missing path")
 	ErrInvalidSize           = errors.New("file size cannot be negative")
+	ErrInvalidSearchQuery    = errors.New("invalid or missing search query")
 	ErrResourceAlreadyExists = errors.New("resource already exists")
 	ErrResourceNotFound      = errors.New("resource not found")
 )

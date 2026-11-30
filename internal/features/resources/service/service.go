@@ -41,6 +41,12 @@ type ResourcesRepository interface {
 		res domain.Resource,
 	) (domain.Resource, error)
 
+	SearchResources(
+		ctx context.Context,
+		userID uuid.UUID,
+		query string,
+	) ([]domain.Resource, error)
+
 	UploadResource(
 		ctx context.Context,
 		userID uuid.UUID,
