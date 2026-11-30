@@ -63,7 +63,8 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 		h.l.Warn(msg, err)
 	case errors.Is(err, core_errors.ErrInvalidArgument),
 		errors.Is(err, domain.ErrInvalidPath),
-		errors.Is(err, domain.ErrInvalidSize):
+		errors.Is(err, domain.ErrInvalidSize),
+		errors.Is(err, domain.ErrInvalidSearchQuery):
 		statusCode = http.StatusBadRequest
 		publicErr = core_errors.ErrInvalidArgument.Error()
 		h.l.Warn(msg, err)

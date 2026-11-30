@@ -318,3 +318,28 @@ func (c *Client) DeleteFolder(ctx context.Context, folderKey string) error {
 
 	return errors.Join(errs...)
 }
+
+// ListAllObjects returns all objects recursively under prefix, excluding the prefix marker itself.
+func (c *Client) ListAllObjects(ctx context.Context, prefix string) ([]minio.ObjectInfo, error) {
+	if prefix != "" && !strings.HasSuffix(prefix, "/") {
+		prefix += "/"
+	}
+
+	opts := minio.ListObjectsOptions{
+		Prefix:    prefix,
+		Recursive: true,
+	}
+
+	objects := make([]minio.ObjectInfo, 0)
+	for obj := range c.ListObjects(ctx, c.bucketName, opts) {
+		if obj.Err != nil {
+			return nil, fmt.Errorf("failed to list objects under %q: %w", prefix, obj.Err)
+		}
+		if obj.Key == prefix {
+			continue
+		}
+		objects = append(objects, obj)
+	}
+
+	return objects, nil
+}
