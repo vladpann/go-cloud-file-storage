@@ -16,7 +16,7 @@ func (s *ResourcesService) CreateParentFolder(ctx context.Context, userID uuid.U
 	span.SetAttributes(attribute.String("user.id", userID.String()))
 
 	if err := s.resourcesRepository.CreateParentFolder(ctx, userID); err != nil {
-		err = fmt.Errorf("resource_service - CreateParentFolder - resources.Repository.CreateParentFolder: %w", err)
+		err = fmt.Errorf("resource_service - CreateParentFolder - resourcesRepository.CreateParentFolder: %w", err)
 		span.RecordError(err)
 		span.SetStatus(codes.Error, "failed to create parent folder in repository")
 		return err

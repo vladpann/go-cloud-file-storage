@@ -109,6 +109,11 @@ linters:
         linters:
           - revive
 
+      # Exclude dupl in HTTP transport handlers
+      - path: internal/features/.+/transport/http/
+        linters:
+          - dupl
+
 formatters:
   enable:
     - gofmt # Check code formatting

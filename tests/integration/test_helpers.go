@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -14,6 +16,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/minio/minio-go/v7"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 	resources_transport_http "github.com/vladpann/go-cloud-file-storage/internal/features/resources/transport/http"
@@ -454,3 +457,118 @@ func sendSignOutRequestWithRawCookie(t *testing.T, handler http.Handler, cookieN
 
 // contextKey is the type for context keys (matches the auth middleware)
 type contextKey string
+
+type uploadTestFileInput struct {
+	fieldName string
+	filename  string
+	content   string
+}
+
+type uploadedResourceTestResponse struct {
+	Path string `json:"path"`
+	Name string `json:"name"`
+	Size *int64 `json:"size,omitempty"`
+	Type string `json:"type"`
+}
+
+func sendUploadResourceRequest(
+	t *testing.T,
+	router http.Handler,
+	rawPath string,
+	includePathParam bool,
+	files []uploadTestFileInput,
+	sessionCookie *http.Cookie,
+) *httptest.ResponseRecorder {
+	t.Helper()
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+
+	for i := range files {
+		f := &files[i]
+		fieldName := f.fieldName
+		if fieldName == "" {
+			fieldName = "object"
+		}
+
+		part, err := writer.CreateFormFile(fieldName, f.filename)
+		require.NoError(t, err, "failed to create form file %q", f.filename)
+
+		_, err = io.WriteString(part, f.content)
+		require.NoError(t, err, "failed to write content for %q", f.filename)
+	}
+
+	require.NoError(t, writer.Close(), "failed to close multipart writer")
+
+	target := "/api/v1/resource"
+	if includePathParam {
+		target += "?path=" + url.QueryEscape(rawPath)
+	}
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, target, &body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	if sessionCookie != nil {
+		req.AddCookie(sessionCookie)
+	}
+
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	return rec
+}
+
+func sendRawUploadResourceRequest(
+	t *testing.T,
+	router http.Handler,
+	rawPath string,
+	contentType string,
+	rawBody string,
+	sessionCookie *http.Cookie,
+) *httptest.ResponseRecorder {
+	t.Helper()
+
+	target := "/api/v1/resource?path=" + url.QueryEscape(rawPath)
+
+	var bodyReader io.Reader = http.NoBody
+	if rawBody != "" {
+		bodyReader = bytes.NewBufferString(rawBody)
+	}
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, target, bodyReader)
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
+	if sessionCookie != nil {
+		req.AddCookie(sessionCookie)
+	}
+
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	return rec
+}
+
+func parseUploadResourceResponse(t *testing.T, resp *httptest.ResponseRecorder) []uploadedResourceTestResponse {
+	t.Helper()
+
+	var items []uploadedResourceTestResponse
+	err := json.Unmarshal(resp.Body.Bytes(), &items)
+	require.NoError(t, err, "failed to unmarshal upload response: %s", resp.Body.String())
+
+	return items
+}
+
+func readMinIOObjectContent(t *testing.T, ctx context.Context, tc *TestContext, key string) string {
+	t.Helper()
+
+	obj, err := tc.minioClient.GetObject(ctx, tc.minioClient.BucketName(), key, minio.GetObjectOptions{})
+	require.NoError(t, err, "failed to get object %q from MinIO", key)
+	defer func() {
+		_ = obj.Close()
+	}()
+
+	data, err := io.ReadAll(obj)
+	require.NoError(t, err, "failed to read object %q from MinIO", key)
+
+	return string(data)
+}

@@ -35,6 +35,12 @@ type ResourcesRepository interface {
 		dir string,
 	) ([]domain.Resource, error)
 
+	GetResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		res domain.Resource,
+	) (domain.Resource, error)
+
 	UploadResource(
 		ctx context.Context,
 		userID uuid.UUID,

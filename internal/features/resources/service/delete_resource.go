@@ -47,7 +47,7 @@ func (s *ResourcesService) DeleteResource(
 	}
 
 	if err := s.resourcesRepository.DeleteResource(ctx, userID, res); err != nil {
-		err = fmt.Errorf("resource_service - DeleteResource - resources.Repository.DeleteResourse: %w", err)
+		err = fmt.Errorf("resource_service - DeleteResource - resourcesRepository.DeleteResourse: %w", err)
 		span.RecordError(err)
 		span.SetStatus(codes.Error, "failed to delete resource in repository")
 		return err
