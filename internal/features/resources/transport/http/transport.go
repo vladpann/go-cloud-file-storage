@@ -41,6 +41,12 @@ type ResourcesService interface {
 		rawPath string,
 	) (domain.Resource, error)
 
+	DownloadResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		rawPath string,
+	) (*domain.ResourceContent, error)
+
 	SearchResources(
 		ctx context.Context,
 		userID uuid.UUID,
@@ -59,6 +65,13 @@ type ResourcesService interface {
 		userID uuid.UUID,
 		rawPath string,
 	) error
+
+	MoveResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		rawFrom string,
+		rawTo string,
+	) (domain.Resource, error)
 }
 
 func NewResourcesHTTPHandler(

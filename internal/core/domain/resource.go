@@ -34,6 +34,11 @@ type UploadFile struct {
 	ContentType  string
 	Reader       io.Reader
 }
+type ResourceContent struct {
+	Name    string
+	Size    *int64
+	Content io.ReadCloser
+}
 
 func NewFile(parentPath, name string, size int64) (Resource, error) {
 	if err := validateParentPath(parentPath); err != nil {

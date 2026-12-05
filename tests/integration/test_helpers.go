@@ -16,7 +16,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/minio/minio-go/v7"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 	resources_transport_http "github.com/vladpann/go-cloud-file-storage/internal/features/resources/transport/http"
@@ -561,7 +560,7 @@ func parseUploadResourceResponse(t *testing.T, resp *httptest.ResponseRecorder) 
 func readMinIOObjectContent(t *testing.T, ctx context.Context, tc *TestContext, key string) string {
 	t.Helper()
 
-	obj, err := tc.minioClient.GetObject(ctx, tc.minioClient.BucketName(), key, minio.GetObjectOptions{})
+	obj, _, err := tc.minioClient.GetObject(ctx, key)
 	require.NoError(t, err, "failed to get object %q from MinIO", key)
 	defer func() {
 		_ = obj.Close()

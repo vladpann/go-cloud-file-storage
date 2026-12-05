@@ -54,11 +54,30 @@ type ResourcesRepository interface {
 		uploads []domain.UploadFile,
 	) ([]domain.Resource, error)
 
+	DownloadFile(
+		ctx context.Context,
+		userID uuid.UUID,
+		file domain.Resource,
+	) (*domain.ResourceContent, error)
+
+	DownloadFolder(
+		ctx context.Context,
+		userID uuid.UUID,
+		folder domain.Resource,
+	) (*domain.ResourceContent, error)
+
 	DeleteResource(
 		ctx context.Context,
 		userID uuid.UUID,
 		res domain.Resource,
 	) error
+
+	MoveResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		from domain.Resource,
+		to domain.Resource,
+	) (domain.Resource, error)
 }
 
 func New(
