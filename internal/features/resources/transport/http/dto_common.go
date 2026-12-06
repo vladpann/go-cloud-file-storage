@@ -41,6 +41,14 @@ type SearchResourcesResponse struct {
 	Type domain.ResourceType `json:"type"`
 }
 
+// MoveResourceResponse represents the move resource response
+type MoveResourceResponse struct {
+	Path string              `json:"path"`
+	Name string              `json:"name"`
+	Size *int64              `json:"size,omitempty"`
+	Type domain.ResourceType `json:"type"`
+}
+
 // createEmptyFolderResponseFromDomain converts a domain resource into the creation empty folder response DTO
 func createEmptyFolderResponseFromDomain(resource domain.Resource) CreateEmptyFolderResponse {
 	return CreateEmptyFolderResponse{
@@ -103,4 +111,14 @@ func searchResourcesResponseFromDomain(resources []domain.Resource) []SearchReso
 	}
 
 	return result
+}
+
+// moveResourceResponseFromDomain converts a domain resource into the move resource response DTO
+func moveResourceResponseFromDomain(resource domain.Resource) MoveResourceResponse {
+	return MoveResourceResponse{
+		Path: resource.Path,
+		Name: resource.Name,
+		Size: resource.Size,
+		Type: resource.Type,
+	}
 }

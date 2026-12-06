@@ -597,18 +597,20 @@ func generateTestID() string {
 // It mirrors the production routing structure with middleware.
 // Routes registered:
 //
-//		Public
-//	  - POST 	/api/v1/auth/sign-up (public)
-//	  - POST 	/api/v1/auth/sign-in (public)
-//	 	Protected
-//	  - POST 	/api/v1/auth/sign-out
-//	  - GET  	/api/v1/user/me
-//	  - POST 	/api/v1/directory?path=$path
-//	  - GET  	/api/v1/directory?path=$path
-//	  - GET  	/api/v1/resource?path=$path
-//	  - GET     /api/v1/resource/search?query=$path
-//	  - POST	/api/v1/resource?path=$path
-//	  - DELETE	/api/v1/resource?path=$path
+//			Public
+//		  - POST 	/api/v1/auth/sign-up (public)
+//		  - POST 	/api/v1/auth/sign-in (public)
+//		 	Protected
+//		  - POST 	/api/v1/auth/sign-out
+//		  - GET  	/api/v1/user/me
+//		  - POST 	/api/v1/directory?path=$path
+//		  - GET  	/api/v1/directory?path=$path
+//		  - GET  	/api/v1/resource?path=$path
+//		  - GET     /api/v1/resource/search?query=$path
+//	   - GET		/api/v1/resource/download?path=$path
+//		  - POST	/api/v1/resource/move?from=$from&to=$to
+//		  - POST	/api/v1/resource?path=$path
+//		  - DELETE	/api/v1/resource?path=$path
 func (tc *TestContext) setupTestRouter() http.Handler {
 	r := chi.NewRouter()
 
@@ -636,6 +638,8 @@ func (tc *TestContext) setupTestRouter() http.Handler {
 			r.Get("/directory", tc.resourceHTTPHandler.GetFolderContent)
 			r.Get("/resource", tc.resourceHTTPHandler.GetResource)
 			r.Get("/resource/search", tc.resourceHTTPHandler.SearchResources)
+			r.Get("/resource/download", tc.resourceHTTPHandler.DownloadResource)
+			r.Post("/resource/move", tc.resourceHTTPHandler.MoveResource)
 			r.Post("/resource", tc.resourceHTTPHandler.UploadResource)
 			r.Delete("/resource", tc.resourceHTTPHandler.DeleteResource)
 		})

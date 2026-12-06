@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/minio/minio-go/v7"
@@ -198,11 +199,13 @@ func (c *Client) FolderContent(ctx context.Context, folderKey string) ([]minio.O
 	return objects, nil
 }
 
+const noSuchKey = minio.NoSuchKey
+
 // ObjectExists checks whether an object with exact objectKey exists in the bucket.
 func (c *Client) ObjectExists(ctx context.Context, objectKey string) (bool, error) {
 	_, err := c.StatObject(ctx, c.bucketName, objectKey, minio.StatObjectOptions{})
 	if err != nil {
-		if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+		if minio.ToErrorResponse(err).Code == noSuchKey {
 			return false, nil
 		}
 		return false, fmt.Errorf("failed to stat object %q: %w", objectKey, err)
@@ -342,4 +345,46 @@ func (c *Client) ListAllObjects(ctx context.Context, prefix string) ([]minio.Obj
 	}
 
 	return objects, nil
+}
+
+// CopyObject performs a server-side copy of srcKey to dstKey within the configured bucket.
+func (c *Client) CopyObject(ctx context.Context, srcKey, dstKey string) error {
+	_, err := c.Client.CopyObject(
+		ctx,
+		minio.CopyDestOptions{Bucket: c.bucketName, Object: dstKey},
+		minio.CopySrcOptions{Bucket: c.bucketName, Object: srcKey},
+	)
+	if err != nil {
+		if minio.ToErrorResponse(err).Code == noSuchKey {
+			return fmt.Errorf("%w: %s", ErrNotFound, srcKey)
+		}
+		return fmt.Errorf("failed to copy object %q to %q: %w", srcKey, dstKey, err)
+	}
+
+	return nil
+}
+
+func (c *Client) GetObject(ctx context.Context, key string) (*minio.Object, minio.ObjectInfo, error) {
+	obj, err := c.Client.GetObject(ctx, c.bucketName, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, minio.ObjectInfo{}, fmt.Errorf("get object: %w", err)
+	}
+
+	info, err := obj.Stat()
+	if err != nil {
+		var errResp minio.ErrorResponse
+		isNotFound := errors.As(err, &errResp) &&
+			(errResp.StatusCode == http.StatusNotFound || errResp.Code == "NoSuchKey")
+
+		if closeErr := obj.Close(); closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("close object: %w", closeErr))
+		}
+
+		if isNotFound {
+			return nil, minio.ObjectInfo{}, ErrNotFound
+		}
+		return nil, minio.ObjectInfo{}, fmt.Errorf("stat object: %w", err)
+	}
+
+	return obj, info, nil
 }
